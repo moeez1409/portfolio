@@ -776,23 +776,62 @@
     }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
     document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
+    // const form = document.getElementById('contactForm');
+    // const btnText = document.getElementById('btnText');
+    // const formNote = document.getElementById('formNote');
+    // form.addEventListener('submit', (e) => {
+    //   e.preventDefault();
+    //   const data = new FormData(form);
+    //   btnText.textContent = 'Opening…';
+    //   const subject = encodeURIComponent(`New project enquiry — ${data.get('type')}`);
+    //   const bodyTxt = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nProject Type: ${data.get('type')}\n\n${data.get('message')}`);
+    //   setTimeout(() => {
+    //     window.location.href = `mailto:moeezahmed1409@gmail.com?subject=${subject}&body=${bodyTxt}`;
+    //     btnText.textContent = 'Message Ready ✓';
+    //     formNote.textContent = 'Your mail client should open — or email moeezahmed1409@gmail.com directly.';
+    //     formNote.style.color = '#22d3ee';
+    //     setTimeout(() => { btnText.textContent = 'Send Message'; form.reset(); }, 4000);
+    //   }, 500);
+    // });
+
     const form = document.getElementById('contactForm');
+    const btn = document.getElementById('submitBtn');
     const btnText = document.getElementById('btnText');
     const formNote = document.getElementById('formNote');
-    form.addEventListener('submit', (e) => {
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      btn.disabled = true;
+      btnText.textContent = 'Sending…';
+      formNote.textContent = '';
+
       const data = new FormData(form);
-      btnText.textContent = 'Opening…';
-      const subject = encodeURIComponent(`New project enquiry — ${data.get('type')}`);
-      const bodyTxt = encodeURIComponent(`Name: ${data.get('name')}\nEmail: ${data.get('email')}\nProject Type: ${data.get('type')}\n\n${data.get('message')}`);
-      setTimeout(() => {
-        window.location.href = `mailto:moeezahmed1409@gmail.com?subject=${subject}&body=${bodyTxt}`;
-        btnText.textContent = 'Message Ready ✓';
-        formNote.textContent = 'Your mail client should open — or email moeezahmed1409@gmail.com directly.';
+      data.append('_subject', `New project enquiry: ${data.get('type')}`);
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/moeezahmed1409@gmail.com', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data
+        });
+        const result = await res.json();
+        if (!res.ok || String(result.success) !== 'true') throw new Error(result.message);
+
+        formNote.textContent = 'Thanks! Your message has been sent.';
         formNote.style.color = '#22d3ee';
-        setTimeout(() => { btnText.textContent = 'Send Message'; form.reset(); }, 4000);
-      }, 500);
+        form.reset();
+      } catch (err) {
+        formNote.textContent = 'Message not sent. Please email moeezahmed1409@gmail.com directly.';
+        formNote.style.color = '#f87171';
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Send Message';
+      }
     });
+
+
+    
+    
   </script>
 </body>
 </html>
